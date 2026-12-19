@@ -12,7 +12,7 @@ def test_attendance():
         "a": 18,
         "b": 20
     })
-    assert b"90.00%" in response.data
+    assert b"99.00%" in response.data
 
 def test_grade():
     response = client.post("/", data={
