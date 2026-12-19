@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request
 import os
+import math
 
 app = Flask(__name__)
 
@@ -13,8 +14,14 @@ def home():
             a = float(request.form["a"])
             b = float(request.form["b"])
 
-            if b <= 0 or a < 0:
+            if not math.isfinite(a) or not math.isfinite(b) or b <= 0 or a < 0:
                 result = "Please enter valid numbers."
+
+            elif module == "attendance" and (not a.is_integer() or not b.is_integer()):
+                result = "Class counts must be whole numbers."
+
+            elif module == "study" and not b.is_integer():
+                result = "Available days must be a whole number."
 
             elif module == "attendance":
                 if a > b:
