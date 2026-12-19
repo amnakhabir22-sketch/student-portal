@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Utility Portal</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .module {
+            background: white;
+            padding: 20px;
+            margin: 15px auto;
+            max-width: 380px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #cccccc;
+        }
+
+        input, button {
+            padding: 10px;
+            margin: 5px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Student Utility Portal</h1>
+
+    {% if result %}
+        <h2>{{ result }}</h2>
+    {% endif %}
+
+    <div class="module">
+        <h2>Attendance Calculator</h2>
+        <form method="POST">
+            <input type="hidden" name="module" value="attendance">
+            <input type="number" name="a" placeholder="Attended classes" required>
+            <input type="number" name="b" placeholder="Total classes" required>
+            <button type="submit">Calculate</button>
+        </form>
+    </div>
+
+    <div class="module">
+        <h2>Grade Calculator</h2>
+        <form method="POST">
+            <input type="hidden" name="module" value="grade">
+            <input type="number" name="a" placeholder="Obtained marks" required>
+            <input type="number" name="b" placeholder="Total marks" required>
+            <button type="submit">Calculate</button>
+        </form>
+    </div>
+
+    <div class="module">
+        <h2>Study Planner</h2>
+        <form method="POST">
+            <input type="hidden" name="module" value="study">
+            <input type="number" name="a" placeholder="Total study hours" required>
+            <input type="number" name="b" placeholder="Available days" required>
+            <button type="submit">Calculate</button>
+        </form>
+    </div>
+</body>
+</html>
