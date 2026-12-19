@@ -41,3 +41,11 @@ def test_invalid_input():
 def test_health():
     response = client.get("/health")
     assert response.json["status"] == "healthy"
+
+def test_fractional_attendance():
+    response = client.post("/", data={
+        "module": "attendance",
+        "a": "8.5",
+        "b": "10"
+    })
+    assert b"Class counts must be whole numbers." in response.data
