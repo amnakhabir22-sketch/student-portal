@@ -38,7 +38,7 @@ jobs:
         run: python -m pytest -v
 
       - name: Build Docker image
-        run: docker build -t "$IMAGE" .
+        run: docker build --build-arg APP_REVISION="$GITHUB_SHA" -t "$IMAGE" .
 
       - name: Test Docker image
         run: docker run --rm "$IMAGE" python -m pytest -v
@@ -79,3 +79,45 @@ jobs:
       - name: Cleanup
         if: always()
         run: docker rm -f portal || true
+
+  deploy-azure:
+    needs: verify-published-image
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Authenticate to Azure using OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy Docker image to Azure
+        run: |
+          az webapp config container set \
+            --resource-group student-portal-amna_group \
+            --name student-portal-amna \
+            --container-image-name "$IMAGE" \
+            --container-registry-url https://index.docker.io \
+            --output none
+
+          az webapp restart \
+            --resource-group student-portal-amna_group \
+            --name student-portal-amna
+
+      - name: Verify Azure deployment
+        run: |
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 10 https://student-portal-amna-fzc6cxbzhpgmgcg2.westus3-01.azurewebsites.net/health | jq -e --arg revision "$GITHUB_SHA" '.status == "healthy" and .revision == $revision'; then
+              echo "Azure deployment verified successfully"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

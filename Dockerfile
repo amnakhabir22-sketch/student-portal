@@ -3,6 +3,8 @@ FROM python:3.13-slim
 WORKDIR /app
 
 ENV PORT=5000
+ARG APP_REVISION=local
+ENV APP_REVISION=${APP_REVISION}
 
 COPY requirements.txt .
 
@@ -13,3 +15,4 @@ COPY . .
 EXPOSE 5000
 
 CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT} app:app"]
+
